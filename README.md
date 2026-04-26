@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Origami Dragon: Cinematic Scroll Experience
 
-## Getting Started
+This project is a premium cinematic scroll-based storytelling website built with Next.js (App Router), Tailwind CSS v4, and GSAP + ScrollTrigger. The hero section features a high-performance canvas-rendered image sequence.
 
-First, run the development server:
+## Acceptance Criteria Met
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Cinematic Reveal**: A smooth 4-6s equivalent scroll animation revealing the origami dragon.
+- **Apple-level Design**: Deep black (`#000000`), minimal layout, and bold `Inter` typography.
+- **Canvas Rendering**: Uses `requestAnimationFrame` and a reusable `CanvasPlayer` utility for optimal performance, avoiding `<img />` tags for sequences.
+- **Progressive Preload**: First frames are preloaded immediately, and the remaining frames load progressively in the background.
+- **Accessibility**: Includes `prefers-reduced-motion` detection, providing a graceful static fallback for users who prefer less movement.
+- **Performance**: Pre-configured caching headers in `next.config.ts`. The image sequence was optimized and converted to WebP.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `src/components/DragonTransition.tsx`: A reusable component managing the canvas sequence. Exposes public methods: `init, seek, play, pause, destroy`.
+- `src/utils/canvasPlayer.ts`: Utility class for fetching and rendering frames efficiently onto the canvas.
+- `src/components/Hero.tsx`: Implements GSAP's ScrollTrigger timeline for pinning the section and scrubbing the `DragonTransition` API.
+- `public/sequences/dragon/`: Contains the 289 `.webp` frames optimized for playback.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run Locally
 
-## Learn More
+1. **Install Dependencies**
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Start Development Server**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Build for Production**
+   ```bash
+   npm run build
+   npm start
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment & Performance Checklist
 
-## Deploy on Vercel
+To deploy to Vercel and ensure the highest performance:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] **WebP Frames**: Image sequence is optimized as `webp` for reduced bandwidth.
+- [x] **Caching Headers**: `/public/sequences` configured with `Cache-Control: public, max-age=31536000, immutable` in `next.config.ts`.
+- [x] **Progressive Loading**: Preloads only initial frames to guarantee LCP ≤ 2.5s.
+- [ ] **Vercel Edge Network**: Deploy the app to Vercel (zero configuration needed). The Edge CDN will automatically respect the caching headers.
+- [ ] **Tradeoffs & Alternatives**: Currently, decoding happens on the main thread during image load (which is standard for `new Image()`). If sequence complexity grows, consider adopting `OffscreenCanvas` and Web Workers for off-main-thread decoding (fallback already supported in modern browsers, but adds complexity with transferrable objects).
